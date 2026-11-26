@@ -98,15 +98,25 @@
   }
   .btn[disabled] { opacity: .4; cursor: default; transform: none; }
 
-  /* мишка */
-  .bear {
-    width: 168px; height: 168px; margin: 0 auto 26px; border-radius: 50%;
-    overflow: hidden; background: #fff;
-    box-shadow: 0 0 0 6px rgba(255,247,236,.08), 0 18px 50px -12px rgba(242,181,107,.45);
-    animation: sway 4s ease-in-out infinite;
+  /* мишка на табличке */
+  .perch { position: relative; display: inline-block; margin: 100px auto 30px; }
+  .plaque {
+    position: relative; z-index: 1;
+    display: inline-block; padding: 9px 96px 8px 24px; border-radius: 999px;
+    font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--amber);
+    background: rgba(255,247,236,.06); box-shadow: inset 0 0 0 1px rgba(242,181,107,.35);
   }
-  .bear img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.08); }
-  @keyframes sway { 0%,100% { transform: rotate(-3deg) translateY(0); } 50% { transform: rotate(3deg) translateY(-4px); } }
+  .bear {
+    position: absolute; z-index: 2; right: -4px; bottom: 4px;
+    width: 104px; overflow: visible;
+    filter: drop-shadow(0 10px 14px rgba(0,0,0,.45));
+  }
+  .bear .head { transform-origin: 100px 110px; animation: tilt 5s ease-in-out infinite; }
+  .bear .leg-swing { transform-origin: 124px 176px; animation: swing 1.6s ease-in-out infinite; }
+  .bear .leg-still { transform-origin: 76px 176px; animation: swing2 3.2s ease-in-out infinite; }
+  @keyframes tilt { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+  @keyframes swing { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(26deg); } }
+  @keyframes swing2 { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-5deg); } }
 
   /* котёнок */
   .cat {
@@ -178,7 +188,7 @@
   .sign { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 24px; color: var(--amber); margin-top: 26px; }
 
   @media (prefers-reduced-motion: reduce) {
-    .screen.active, .screen.leaving, .cat, .bear, .best span { animation: none; opacity: 1; }
+    .screen.active, .screen.leaving, .cat, .best span, .bear * { animation: none !important; opacity: 1; }
     .btn-no.flying { transition: none; }
   }
 </style>
@@ -189,7 +199,67 @@
 <main>
   <!-- 0. Вопрос -->
   <section class="screen active" data-screen="ask">
-    <div class="bear"><img src="https://media.giphy.com/media/ysnxTNZXASrvy/giphy.gif" width="350" height="350" alt="Плюшевый мишка с сердечком"></div>
+    <div class="perch">
+      <svg class="bear" viewBox="0 0 200 232" role="img" aria-label="Плюшевый мишка с сердечком">
+        <defs>
+          <filter id="fur" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+            <feComposite in="n" in2="d" operator="in" result="nn"/>
+            <feColorMatrix in="nn" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0" result="grain"/>
+            <feMerge><feMergeNode in="d"/><feMergeNode in="grain"/></feMerge>
+          </filter>
+          <radialGradient id="plush" cx="40%" cy="35%" r="70%">
+            <stop offset="0" stop-color="#e2b88a"/><stop offset=".6" stop-color="#c4915f"/><stop offset="1" stop-color="#93643c"/>
+          </radialGradient>
+          <radialGradient id="light" cx="45%" cy="40%" r="65%">
+            <stop offset="0" stop-color="#f6e4cc"/><stop offset="1" stop-color="#d9b993"/>
+          </radialGradient>
+          <radialGradient id="heart" cx="40%" cy="30%" r="75%">
+            <stop offset="0" stop-color="#ef8a7a"/><stop offset="1" stop-color="#b8402f"/>
+          </radialGradient>
+        </defs>
+        <g filter="url(#fur)">
+          <!-- ноги свисают с таблички -->
+          <g class="leg-still">
+            <rect x="60" y="168" width="32" height="50" rx="16" fill="url(#plush)"/>
+            <ellipse cx="76" cy="214" rx="17" ry="13" fill="url(#plush)"/>
+            <ellipse cx="76" cy="217" rx="10" ry="8" fill="url(#light)"/>
+          </g>
+          <g class="leg-swing">
+            <rect x="108" y="168" width="32" height="50" rx="16" fill="url(#plush)"/>
+            <ellipse cx="124" cy="214" rx="17" ry="13" fill="url(#plush)"/>
+            <ellipse cx="124" cy="217" rx="10" ry="8" fill="url(#light)"/>
+          </g>
+          <!-- тело -->
+          <ellipse cx="100" cy="142" rx="52" ry="46" fill="url(#plush)"/>
+          <ellipse cx="100" cy="148" rx="34" ry="32" fill="url(#light)" opacity=".55"/>
+          <!-- лапки -->
+          <ellipse cx="54" cy="140" rx="15" ry="27" transform="rotate(22 54 140)" fill="url(#plush)"/>
+          <ellipse cx="146" cy="140" rx="15" ry="27" transform="rotate(-22 146 140)" fill="url(#plush)"/>
+          <!-- голова -->
+          <g class="head">
+            <circle cx="58" cy="44" r="19" fill="url(#plush)"/><circle cx="58" cy="45" r="10" fill="#e8c7a4"/>
+            <circle cx="142" cy="44" r="19" fill="url(#plush)"/><circle cx="142" cy="45" r="10" fill="#e8c7a4"/>
+            <circle cx="100" cy="74" r="46" fill="url(#plush)"/>
+          </g>
+        </g>
+        <!-- сердечко на животе (без меха, чтобы было чётким) -->
+        <path d="M100 172 C 72 152, 72 128, 88 128 C 95 128, 99 133, 100 137 C 101 133, 105 128, 112 128 C 128 128, 128 152, 100 172 Z" fill="url(#heart)"/>
+        <path d="M100 166 C 78 150, 78 133, 89 133 C 95 133, 98 137, 100 141 C 102 137, 105 133, 111 133 C 122 133, 122 150, 100 166 Z" fill="none" stroke="#fbe3d6" stroke-width="1.4" stroke-dasharray="3 3" opacity=".8"/>
+        <!-- мордочка -->
+        <g class="head">
+          <ellipse cx="100" cy="90" rx="21" ry="16" fill="url(#light)"/>
+          <ellipse cx="100" cy="83" rx="8" ry="6" fill="#3a2217"/>
+          <ellipse cx="97.5" cy="81" rx="2.4" ry="1.4" fill="#fff" opacity=".55"/>
+          <path d="M100 89 v6 M100 95 q-6 5 -10 1 M100 95 q6 5 10 1" stroke="#3a2217" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <circle cx="82" cy="66" r="5.5" fill="#1d120c"/><circle cx="118" cy="66" r="5.5" fill="#1d120c"/>
+          <circle cx="83.8" cy="64.2" r="1.7" fill="#fff"/><circle cx="119.8" cy="64.2" r="1.7" fill="#fff"/>
+          <ellipse cx="72" cy="84" rx="7" ry="4" fill="#e98f7f" opacity=".35"/><ellipse cx="128" cy="84" rx="7" ry="4" fill="#e98f7f" opacity=".35"/>
+        </g>
+      </svg>
+      <span class="plaque">Для Лизы</span>
+    </div>
     <h1>Привет, дорогая <em>Лиза</em></h1>
     <p class="lead">Пойдёшь со мной на свидание?</p>
     <div class="btns">
