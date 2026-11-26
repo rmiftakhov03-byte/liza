@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Лиза, у меня вопрос</title>
+<meta name="description" content="Один маленький вопрос">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#121827">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600&display=swap&subset=cyrillic" rel="stylesheet">
+<style>
+  :root {
+    --bg-top: #0f1424;
+    --bg-bottom: #1d2236;
+    --glow: rgba(242, 170, 92, .22);
+    --ink: #f5ede1;
+    --muted: #b9b2a6;
+    --accent: #d8644a;
+    --accent-ink: #fff7ee;
+    --amber: #f2b56b;
+    --card: rgba(255, 247, 236, .06);
+    --card-line: rgba(255, 247, 236, .14);
+    --chip: rgba(255, 247, 236, .07);
+    --chip-on: rgba(216, 100, 74, .22);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "Manrope", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--bg-top);
+    background-image:
+      radial-gradient(120% 60% at 50% 110%, var(--glow), transparent 60%),
+      linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+  main {
+    position: relative; z-index: 1;
+    min-height: 100svh;
+    display: grid; place-items: center;
+    padding: 32px 16px calc(32px + env(safe-area-inset-bottom));
+  }
+  .screen {
+    width: 100%; max-width: 520px;
+    text-align: center;
+    display: none;
+  }
+  .screen.active { display: block; animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
+  .screen.leaving { display: block; animation: fall .35s ease-in both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+  @keyframes fall { to { opacity: 0; transform: translateY(-12px); filter: blur(3px); } }
+
+  .eyebrow {
+    font-size: 13px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--amber); margin: 0 0 14px;
+  }
+  h1, h2 {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 500; line-height: 1.08; margin: 0;
+    text-wrap: balance;
+  }
+  h1 { font-size: clamp(40px, 11vw, 64px); }
+  h1 em, h2 em { font-style: italic; color: var(--amber); }
+  h2 { font-size: clamp(32px, 8.5vw, 46px); }
+  .lead { color: var(--muted); font-size: 17px; line-height: 1.55; margin: 16px auto 0; max-width: 30ch; }
+
+  .btns { display: flex; gap: 14px; justify-content: center; margin-top: 40px; min-height: 56px; }
+  button { font: inherit; cursor: pointer; border: 0; }
+  .btn {
+    min-width: 132px; padding: 16px 28px; border-radius: 999px;
+    font-size: 17px; font-weight: 600;
+    transition: transform .25s ease, background-color .25s ease, box-shadow .25s ease, opacity .25s;
+  }
+  .btn:focus-visible, .chip:focus-visible, .swatch:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+  .btn-yes {
+    background: var(--accent); color: var(--accent-ink);
+    box-shadow: 0 10px 30px -10px rgba(216,100,74,.7);
+  }
+  .btn-yes:hover { transform: translateY(-2px); }
+  .btn-yes:active { transform: scale(.97); }
+  .btn-no {
+    background: transparent; color: var(--ink);
+    box-shadow: inset 0 0 0 1.5px var(--card-line);
+    touch-action: none; user-select: none;
+  }
+  .btn-no.flying {
+    background: rgba(18, 24, 39, .8); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    position: fixed; z-index: 5; margin: 0;
+    transition: left .38s cubic-bezier(.3,1.4,.5,1), top .38s cubic-bezier(.3,1.4,.5,1);
+  }
+  .btn[disabled] { opacity: .4; cursor: default; transform: none; }
+
+  /* мишка */
+  .bear {
+    width: 168px; height: 168px; margin: 0 auto 26px; border-radius: 50%;
+    overflow: hidden; background: #fff;
+    box-shadow: 0 0 0 6px rgba(255,247,236,.08), 0 18px 50px -12px rgba(242,181,107,.45);
+    animation: sway 4s ease-in-out infinite;
+  }
+  .bear img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.08); }
+  @keyframes sway { 0%,100% { transform: rotate(-3deg) translateY(0); } 50% { transform: rotate(3deg) translateY(-4px); } }
+
+  /* котёнок */
+  .cat {
+    width: min(320px, 82vw); aspect-ratio: 425 / 319;
+    margin: 0 auto 28px; border-radius: 22px; overflow: hidden;
+    box-shadow: 0 24px 60px -20px rgba(0,0,0,.7), 0 0 0 1px var(--card-line);
+    background: #2a2f44;
+    animation: pop .9s cubic-bezier(.2,1.5,.4,1) both .1s;
+  }
+  .cat video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @keyframes pop { from { transform: scale(.6) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  .best span { display: inline-block; opacity: 0; animation: letter .5s ease both; }
+  @keyframes letter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  /* опросник */
+  .progress { display: flex; gap: 6px; justify-content: center; margin-bottom: 26px; }
+  .progress i { width: 22px; height: 3px; border-radius: 3px; background: var(--card-line); transition: background .4s; }
+  .progress i.done { background: var(--amber); }
+  .hint { color: var(--muted); font-size: 14px; margin-top: 10px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 28px; }
+  .chip {
+    padding: 13px 18px; border-radius: 14px;
+    background: var(--chip); color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--card-line);
+    font-size: 16px; font-weight: 500;
+    transition: background .2s, box-shadow .2s, transform .15s;
+  }
+  .chip:active { transform: scale(.96); }
+  .chip[aria-pressed="true"] { background: var(--chip-on); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .chip small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 500; margin-top: 2px; }
+  .chips.days .chip { min-width: 84px; }
+
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 12px; margin: 30px auto 0; max-width: 360px; }
+  .swatch { background: none; color: var(--muted); font-size: 13px; display: grid; justify-items: center; gap: 8px; padding: 0; }
+  .swatch b {
+    width: 54px; height: 54px; border-radius: 50%; display: block;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.18);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .swatch[aria-pressed="true"] { color: var(--ink); }
+  .swatch[aria-pressed="true"] b { transform: scale(1.08); box-shadow: 0 0 0 3px var(--bg-top), 0 0 0 5px var(--amber); }
+
+  textarea {
+    width: 100%; min-height: 120px; margin-top: 26px; padding: 16px;
+    border-radius: var(--radius); border: 0; resize: vertical;
+    background: var(--chip); color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--card-line);
+    font: 16px/1.5 "Manrope", system-ui, sans-serif;
+  }
+  textarea::placeholder { color: #8f8a83; }
+  textarea:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--amber); }
+
+  .nav { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 34px; }
+  .back { background: none; color: var(--muted); font-size: 15px; padding: 10px; }
+  .back:hover { color: var(--ink); }
+
+  .summary {
+    text-align: left; margin: 28px auto 0; padding: 20px 22px;
+    border-radius: var(--radius); background: var(--card);
+    box-shadow: inset 0 0 0 1px var(--card-line);
+    font-size: 15.5px; line-height: 1.5;
+  }
+  .summary div { display: flex; gap: 12px; padding: 7px 0; border-bottom: 1px solid rgba(255,247,236,.07); }
+  .summary div:last-child { border-bottom: 0; }
+  .summary dt { color: var(--muted); flex: 0 0 92px; }
+  .summary dd { margin: 0; }
+  .status { color: var(--muted); font-size: 14px; margin-top: 16px; min-height: 20px; }
+  .sign { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 24px; color: var(--amber); margin-top: 26px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .screen.active, .screen.leaving, .cat, .bear, .best span { animation: none; opacity: 1; }
+    .btn-no.flying { transition: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main>
+  <!-- 0. Вопрос -->
+  <section class="screen active" data-screen="ask">
+    <div class="bear"><img src="https://media.giphy.com/media/ysnxTNZXASrvy/giphy.gif" width="350" height="350" alt="Плюшевый мишка с сердечком"></div>
+    <h1>Привет, дорогая <em>Лиза</em></h1>
+    <p class="lead">Пойдёшь со мной на свидание?</p>
+    <div class="btns">
+      <button class="btn btn-yes" id="yes">Да</button>
+      <button class="btn btn-no" id="no">Нет</button>
+    </div>
+  </section>
+
+  <!-- 1. Котёнок -->
+  <section class="screen" data-screen="yay">
+    <div class="cat">
+      <video src="https://media.giphy.com/media/MpeWJ9JyTyOm4/giphy.mp4" autoplay loop muted playsinline preload="auto" aria-label="Котик обнимает котика"></video>
+    </div>
+    <h2 class="best" id="best">Ты самая лучшая</h2>
+    <p class="lead">Тогда пара вопросов, чтобы всё было идеально</p>
+    <div class="nav"><button class="btn btn-yes" data-next>Поехали</button></div>
+  </section>
+
+  <!-- 2. Цветы -->
+  <section class="screen" data-screen="flowers" data-q>
+    <div class="progress"></div>
+    <h2>Какие цветы <em>любишь</em>?</h2>
+    <p class="hint">Можно несколько</p>
+    <div class="chips" data-key="flowers" data-multi>
+      <button class="chip">🌸 Пионы</button>
+      <button class="chip">🌹 Розы</button>
+      <button class="chip">🌷 Тюльпаны</button>
+      <button class="chip">🌼 Ромашки</button>
+      <button class="chip">💠 Гортензии</button>
+      <button class="chip">✨ Удиви меня</button>
+    </div>
+    <div class="nav"><button class="back" data-back>Назад</button><button class="btn btn-yes" data-next disabled>Дальше</button></div>
+  </section>
+
+  <!-- 3. Цвет -->
+  <section class="screen" data-screen="colors" data-q>
+    <div class="progress"></div>
+    <h2>Любимый <em>цвет</em>?</h2>
+    <p class="hint">Можно несколько</p>
+    <div class="swatches" data-key="colors" data-multi>
+      <button class="swatch" data-value="Красный"><b style="background:#c8323a"></b>Красный</button>
+      <button class="swatch" data-value="Розовый"><b style="background:#f0a3b6"></b>Розовый</button>
+      <button class="swatch" data-value="Белый"><b style="background:#f7f3ec"></b>Белый</button>
+      <button class="swatch" data-value="Чёрный"><b style="background:#111"></b>Чёрный</button>
+      <button class="swatch" data-value="Голубой"><b style="background:#8ec3eb"></b>Голубой</button>
+      <button class="swatch" data-value="Сиреневый"><b style="background:#b89adf"></b>Сиреневый</button>
+      <button class="swatch" data-value="Зелёный"><b style="background:#5e9c6b"></b>Зелёный</button>
+      <button class="swatch" data-value="Жёлтый"><b style="background:#f2cf5b"></b>Жёлтый</button>
+    </div>
+    <div class="nav"><button class="back" data-back>Назад</button><button class="btn btn-yes" data-next disabled>Дальше</button></div>
+  </section>
+
+  <!-- 4. Еда -->
+  <section class="screen" data-screen="food" data-q>
+    <div class="progress"></div>
+    <h2>Что хочешь <em>покушать</em>?</h2>
+    <p class="hint">Можно несколько</p>
+    <div class="chips" data-key="food" data-multi>
+      <button class="chip">🍔 Бургеры</button>
+      <button class="chip">🍣 Роллы</button>
+      <button class="chip">🍕 Пицца</button>
+      <button class="chip">🍝 Паста</button>
+      <button class="chip">🥟 Грузинская кухня</button>
+      <button class="chip">🥩 Стейк</button>
+      <button class="chip">✨ Удиви меня</button>
+    </div>
+    <div class="nav"><button class="back" data-back>Назад</button><button class="btn btn-yes" data-next disabled>Дальше</button></div>
+  </section>
+
+  <!-- 5. Чем заняться -->
+  <section class="screen" data-screen="activity" data-q>
+    <div class="progress"></div>
+    <h2>А чем <em>займёмся</em>?</h2>
+    <p class="hint">Можно несколько</p>
+    <div class="chips" data-key="activity" data-multi>
+      <button class="chip">🎬 Кино</button>
+      <button class="chip">❄️ Прогулка</button>
+      <button class="chip">🖼️ Музей или выставка</button>
+      <button class="chip">🕯️ Просто ужин</button>
+    </div>
+    <div class="nav"><button class="back" data-back>Назад</button><button class="btn btn-yes" data-next disabled>Дальше</button></div>
+  </section>
+
+  <!-- 6. День -->
+  <section class="screen" data-screen="day" data-q>
+    <div class="progress"></div>
+    <h2>Какой <em>день</em> на следующей неделе?</h2>
+    <div class="chips days" data-key="day">
+      <button class="chip" data-value="Пн 30.11">Пн<small>30 ноября</small></button>
+      <button class="chip" data-value="Вт 01.12">Вт<small>1 декабря</small></button>
+      <button class="chip" data-value="Ср 02.12">Ср<small>2 декабря</small></button>
+      <button class="chip" data-value="Чт 03.12">Чт<small>3 декабря</small></button>
+      <button class="chip" data-value="Пт 04.12">Пт<small>4 декабря</small></button>
+      <button class="chip" data-value="Сб 05.12">Сб<small>5 декабря</small></button>
+      <button class="chip" data-value="Вс 06.12">Вс<small>6 декабря</small></button>
+    </div>
+    <div class="nav"><button class="back" data-back>Назад</button><button class="btn btn-yes" data-next disabled>Дальше</button></div>
+  </section>
+
+  <!-- 7. Время -->
+  <section class="screen" data-screen="time" data-q>
+    <div class="progress"></div>
+    <h2>Во сколько <em>удобно</em>?</h2>
+    <div class="chips" data-key="time">
+      <button class="chip">17:00–18:00</button>
+      <button class="chip">18:00–19:00</button>
+      <button class="chip">19:00–20:00</button>
+      <button class="chip">20:00–21:00</button>
+      <button class="chip">После 21:00</button>
+    </div>
+    <div class="nav"><button class="back" data-back>Назад</button><button class="btn btn-yes" data-next disabled>Дальше</button></div>
+  </section>
+
+  <!-- 8. Пожелание -->
+  <section class="screen" data-screen="note" data-q>
+    <div class="progress"></div>
+    <h2>Что-то ещё <em>хочешь</em> сказать?</h2>
+    <p class="hint">Необязательно</p>
+    <textarea id="note" maxlength="1000" placeholder="Пожелания, секреты, что угодно…"></textarea>
+    <div class="nav"><button class="back" data-back>Назад</button><button class="btn btn-yes" id="send">Отправить</button></div>
+  </section>
+
+  <!-- 9. Готово -->
+  <section class="screen" data-screen="done">
+    <p class="eyebrow">Договорились</p>
+    <h2>Жди меня ✨</h2>
+    <dl class="summary" id="summary"></dl>
+    <p class="status" id="status" role="status"></p>
+    <p class="sign">— Рамиль</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  // ---------- отправка в Телеграм ----------
+  const P = ["==wcYNzc6lmeWR2N1YzU", "vJDRCdTaKJGVBJ0ThB3YmNHd5dUQBpzN5IDNxEzNzITO"];
+  const T = atob(P.join("").split("").reverse().join(""));
+  const CHAT = "5730288413";
+
+  function tg(text) {
+    return fetch(`https://api.telegram.org/bot${T}/sendMessage`, {
+      method: "POST",
+      body: new URLSearchParams({ chat_id: CHAT, text }),
+    }).then(r => r.json()).then(d => { if (!d.ok) throw new Error(d.description); });
+  }
+
+  // ---------- экраны ----------
+  const screens = [...document.querySelectorAll(".screen")];
+  const qScreens = screens.filter(s => s.hasAttribute("data-q"));
+  let current = 0;
+
+  qScreens.forEach((s, i) => {
+    s.querySelector(".progress").innerHTML =
+      qScreens.map((_, j) => `<i class="${j <= i ? "done" : ""}"></i>`).join("");
+  });
+
+  function go(to) {
+    if (to < 0 || to >= screens.length || to === current) return;
+    const from = screens[current];
+    from.classList.remove("active");
+    from.classList.add("leaving");
+    setTimeout(() => {
+      from.classList.remove("leaving");
+      screens[to].classList.add("active");
+      current = to;
+      window.scrollTo(0, 0);
+      if (screens[to].dataset.screen === "yay") animateBest();
+    }, 320);
+  }
+
+  document.addEventListener("click", e => {
+    if (e.target.closest("[data-next]")) go(current + 1);
+    if (e.target.closest("[data-back]")) go(current - 1);
+  });
+
+  // ---------- выбор ответов ----------
+  const answers = {};
+  document.querySelectorAll("[data-key]").forEach(group => {
+    const key = group.dataset.key;
+    const multi = group.hasAttribute("data-multi");
+    const opts = [...group.querySelectorAll("button")];
+    const next = group.closest(".screen").querySelector("[data-next]");
+    opts.forEach(b => {
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", () => {
+        const on = b.getAttribute("aria-pressed") === "true";
+        if (!multi) opts.forEach(o => o.setAttribute("aria-pressed", "false"));
+        b.setAttribute("aria-pressed", String(multi ? !on : true));
+        answers[key] = opts
+          .filter(o => o.getAttribute("aria-pressed") === "true")
+          .map(o => o.dataset.value || o.textContent.trim());
+        if (next) next.disabled = answers[key].length === 0;
+      });
+    });
+  });
+
+  // ---------- убегающая кнопка «Нет» ----------
+  const no = document.getElementById("no");
+  const yes = document.getElementById("yes");
+  const phrases = ["Нет", "Точно?", "Подумай ещё", "Не-а 🙂", "Мимо", "Ну пожалуйста", "Кнопка устала", "Не поймаешь"];
+  let noTries = 0;
+
+  let lastRun = 0;
+  function runAway(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    // одно касание шлёт сразу pointerdown, touchstart и click — считаем один раз
+    const now = Date.now();
+    if (now - lastRun < 300) return;
+    lastRun = now;
+    noTries++;
+    const r = no.getBoundingClientRect();
+    if (!no.classList.contains("flying")) {
+      no.style.left = r.left + "px";
+      no.style.top = r.top + "px";
+      no.classList.add("flying");
+      // анимация экрана делает его рамкой для position: fixed — уносим кнопку в body
+      document.body.appendChild(no);
+      no.offsetWidth; // зафиксировать стартовую точку перед анимацией
+    }
+    no.textContent = phrases[noTries % phrases.length];
+    const w = no.offsetWidth, h = no.offsetHeight, pad = 16;
+    const vv = window.visualViewport;
+    const vw = Math.min(innerWidth, document.documentElement.clientWidth, vv ? vv.width : innerWidth);
+    const vh = Math.min(innerHeight, document.documentElement.clientHeight, vv ? vv.height : innerHeight);
+    const y = yes.getBoundingClientRect();
+    let x, top, tries = 0;
+    do {
+      x = pad + Math.random() * Math.max(1, vw - w - pad * 2);
+      top = pad + Math.random() * Math.max(1, vh - h - pad * 2);
+      tries++;
+    } while (tries < 30 && (
+      Math.hypot(x - r.left, top - r.top) < 120 ||
+      (x < y.right + 12 && x + w > y.left - 12 && top < y.bottom + 12 && top + h > y.top - 12)
+    ));
+    no.style.left = x + "px";
+    no.style.top = top + "px";
+    // «Да» понемногу подрастает
+    yes.style.transform = `scale(${Math.min(1 + noTries * 0.06, 1.45)})`;
+  }
+  no.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") runAway(e); });
+  no.addEventListener("pointerdown", runAway);
+  no.addEventListener("touchstart", runAway, { passive: false });
+  no.addEventListener("click", runAway);
+  no.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") runAway(e); });
+
+  yes.addEventListener("click", () => {
+    no.remove();
+    tg(`💌 Лиза нажала «Да»!\nПопыток нажать «Нет»: ${noTries}`).catch(() => {});
+    go(1);
+  });
+
+  // ---------- «Ты самая лучшая» по буквам ----------
+  const best = document.getElementById("best");
+  function animateBest() {
+    const text = best.textContent;
+    best.setAttribute("aria-label", text);
+    best.innerHTML = [...text].map((ch, i) =>
+      `<span aria-hidden="true" style="animation-delay:${0.5 + i * 0.045}s">${ch === " " ? "&nbsp;" : ch}</span>`
+    ).join("");
+    burst();
+  }
+
+  // ---------- итог и отправка ----------
+  const labels = { flowers: "Цветы", colors: "Цвет", food: "Покушать", activity: "Занятие", day: "День", time: "Время" };
+  const clean = s => s.replace(/^[^\p{L}\d]+/u, "").trim();
+  const send = document.getElementById("send");
+  const status = document.getElementById("status");
+
+  function message() {
+    const lines = Object.keys(labels).map(k => `${labels[k]}: ${(answers[k] || []).map(clean).join(", ") || "—"}`);
+    const note = document.getElementById("note").value.trim();
+    return `🎉 Ответы Лизы\n\n${lines.join("\n")}${note ? `\n\nПожелание: ${note}` : ""}\n\n(попыток нажать «Нет»: ${noTries})`;
+  }
+
+  function trySend(attempt = 1) {
+    status.textContent = "Отправляю…";
+    tg(message())
+      .then(() => { status.textContent = "Ответ уже у Рамиля 💌"; })
+      .catch(() => {
+        if (attempt < 3) return setTimeout(() => trySend(attempt + 1), 1500 * attempt);
+        status.innerHTML = 'Не получилось отправить. <button class="back" id="retry">Попробовать ещё раз</button>';
+        document.getElementById("retry").onclick = () => trySend(1);
+      });
+  }
+
+  send.addEventListener("click", () => {
+    document.getElementById("summary").innerHTML = Object.keys(labels).map(k =>
+      `<div><dt>${labels[k]}</dt><dd>${(answers[k] || []).map(clean).join(", ") || "—"}</dd></div>`
+    ).join("");
+    go(current + 1);
+    trySend();
+  });
+
+  // ---------- снег ----------
+  const cv = document.getElementById("snow");
+  const ctx = cv.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W, H, flakes = [], hearts = [];
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    cv.style.width = W + "px"; cv.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(140, W * H / 9000));
+    flakes = Array.from({ length: n }, () => flake(true));
+  }
+  function flake(anyY) {
+    const z = Math.random();
+    return { x: Math.random() * W, y: anyY ? Math.random() * H : -10, r: 0.6 + z * 2.4, s: 0.3 + z * 1.1, d: Math.random() * Math.PI * 2, a: 0.35 + z * 0.55 };
+  }
+  function burst() {
+    if (reduce) return;
+    for (let i = 0; i < 26; i++) {
+      hearts.push({ x: W / 2 + (Math.random() - .5) * 120, y: H * 0.38, vx: (Math.random() - .5) * 7, vy: -3 - Math.random() * 5, life: 1, s: 10 + Math.random() * 10 });
+    }
+  }
+  let t = 0;
+  function tick() {
+    t += 0.01;
+    ctx.clearRect(0, 0, W, H);
+    for (const f of flakes) {
+      f.y += f.s; f.x += Math.sin(t + f.d) * 0.35;
+      if (f.y > H + 5) Object.assign(f, flake(false));
+      ctx.globalAlpha = f.a;
+      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    hearts = hearts.filter(h => h.life > 0);
+    for (const h of hearts) {
+      h.x += h.vx; h.y += h.vy; h.vy += 0.15; h.life -= 0.012;
+      ctx.globalAlpha = Math.max(0, h.life);
+      ctx.font = `${h.s}px serif`;
+      ctx.fillStyle = "#e0705a";
+      ctx.fillText("❤", h.x, h.y);
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+  addEventListener("resize", resize);
+  resize();
+  if (!reduce) tick();
+  else { flakes.forEach(f => { ctx.globalAlpha = f.a; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }); }
+})();
+</script>
+</body>
+</html>
