@@ -102,7 +102,7 @@
   .perch { position: relative; display: inline-block; margin: 100px auto 30px; }
   .plaque {
     position: relative; z-index: 1;
-    display: inline-block; padding: 9px 96px 8px 24px; border-radius: 999px;
+    display: inline-block; padding: 9px 64px 8px 24px; border-radius: 999px;
     font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--amber);
     background: rgba(255,247,236,.06); box-shadow: inset 0 0 0 1px rgba(242,181,107,.35);
   }
@@ -112,11 +112,11 @@
     filter: drop-shadow(0 10px 14px rgba(0,0,0,.45));
   }
   .bear .head { transform-origin: 100px 110px; animation: tilt 5s ease-in-out infinite; }
-  .bear .leg-swing { transform-origin: 124px 176px; animation: swing 1.6s ease-in-out infinite; }
-  .bear .leg-still { transform-origin: 76px 176px; animation: swing2 3.2s ease-in-out infinite; }
+  .bear .leg-swing { transform-origin: 76px 176px; animation: swing 1.6s ease-in-out infinite; }
+  .bear .leg-still { transform-origin: 124px 176px; animation: swing2 3.2s ease-in-out infinite; }
   @keyframes tilt { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
-  @keyframes swing { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(26deg); } }
-  @keyframes swing2 { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-5deg); } }
+  @keyframes swing { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(30deg); } }
+  @keyframes swing2 { 0%,100% { transform: rotate(0); } 50% { transform: rotate(5deg); } }
 
   /* котёнок */
   .cat {
@@ -221,12 +221,12 @@
         </defs>
         <g filter="url(#fur)">
           <!-- ноги свисают с таблички -->
-          <g class="leg-still">
+          <g class="leg-swing">
             <rect x="60" y="168" width="32" height="50" rx="16" fill="url(#plush)"/>
             <ellipse cx="76" cy="214" rx="17" ry="13" fill="url(#plush)"/>
             <ellipse cx="76" cy="217" rx="10" ry="8" fill="url(#light)"/>
           </g>
-          <g class="leg-swing">
+          <g class="leg-still">
             <rect x="108" y="168" width="32" height="50" rx="16" fill="url(#plush)"/>
             <ellipse cx="124" cy="214" rx="17" ry="13" fill="url(#plush)"/>
             <ellipse cx="124" cy="217" rx="10" ry="8" fill="url(#light)"/>
